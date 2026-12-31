@@ -32,6 +32,7 @@ async function build(name, recipe) {
     return reply(200, { ok: true });
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  spawnSync('docker', ['buildx', 'rm', 'voroa']); // every build has a fresh machine on GitHub
   const child = spawn(process.execPath, ['runner/main.mjs'], { stdio: 'inherit', env: { ...process.env, VOROA_API: `http://127.0.0.1:${server.address().port}`, VOROA_BUILD_ID: ID, VOROA_REPO_PRIVATE: 'false' } });
   const code = await new Promise((r) => child.on('close', r));
   server.close();

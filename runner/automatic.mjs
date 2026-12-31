@@ -21,6 +21,13 @@ async function install(work, signal) {
   return join(work, 'railpack');
 }
 
+// The Docker that comes with the machine cannot merge layers, which the plan needs, so the build gets its own builder.
+const BUILDER = 'voroa';
+async function createBuilder(signal) {
+  const { code, tail } = await run('docker', ['buildx', 'create', '--name', BUILDER, '--driver', 'docker-container', '--driver-opt', 'image=moby/buildkit:v0.35.2', '--bootstrap'], { signal, timeoutMs: 180_000 });
+  if (code !== 0) { console.error(tail); throw new BuildError('setup_failed'); }
+}
+
 const read = (folder, name) => (existsSync(join(folder, name)) ? readFileSync(join(folder, name), 'utf8') : '');
 
 // The version chosen in Voroa is used only when the repository does not name one itself.
@@ -93,7 +100,8 @@ export async function buildAutomatically({ folder, work, image, recipe, log, sig
   if (prepared.code !== 0) throw new BuildError(prepared.timedOut ? 'setup_failed' : reasonFrom(prepared.tail));
   writeFileSync(plan, JSON.stringify(fixPlan(JSON.parse(readFileSync(plan, 'utf8')), { pythonPinned, buildCommand: recipe.buildCommand })));
 
-  const built = await run('docker', ['buildx', 'build', '--progress', 'plain', '--provenance=false', '--load', '--build-arg', `BUILDKIT_SYNTAX=${FRONTEND}`,
+  await createBuilder(signal);
+  const built = await run('docker', ['buildx', 'build', '--builder', BUILDER, '--progress', 'plain', '--provenance=false', '--load', '--build-arg', `BUILDKIT_SYNTAX=${FRONTEND}`,
     '-f', plan, '-t', image, ...secretFiles(work, env), folder], { signal, onLine, timeoutMs });
   if (built.timedOut) throw new BuildError('timed_out');
   if (built.code !== 0) throw new BuildError(reasonFrom(built.tail));
