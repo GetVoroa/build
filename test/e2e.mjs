@@ -36,6 +36,7 @@ async function build(name, recipe) {
   const code = await new Promise((r) => child.on('close', r));
   server.close();
   console.log(name, code, seen.finish, seen.phases);
+  if (code !== 0) console.log(seen.lines.slice(-40).map((l) => `    ${l}`).join('\n')); // what the Voroa deploy log would show
   assert.ok(!seen.lines.join('\n').includes(VALUE), 'a value reached the log');
   return { ...seen, code };
 }
