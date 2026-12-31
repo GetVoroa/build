@@ -1,0 +1,2 @@
+FROM busybox:1.36
+RUN echo "this one fails on purpose" && exit 3

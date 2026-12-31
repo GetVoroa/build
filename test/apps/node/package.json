@@ -1,0 +1,1 @@
+{ "name": "hello", "version": "1.0.0", "private": true, "scripts": { "build": "node -e \"console.log('value seen by the build: ' + process.env.E2E_VALUE); require('fs').writeFileSync('built.txt', process.env.E2E_VALUE.length + '')\"", "start": "node server.js" } }

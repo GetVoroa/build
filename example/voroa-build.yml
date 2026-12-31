@@ -1,0 +1,19 @@
+# Lets Voroa build this repository on your own GitHub Actions minutes.
+# Keep this file at .github/workflows/voroa-build.yml on your default branch.
+name: Voroa build
+run-name: Voroa build ${{ inputs.build_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      build_id:
+        description: Filled in by Voroa
+        required: true
+        type: string
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  build:
+    uses: GetVoroa/build/.github/workflows/build.yml@v1
+    with:
+      build_id: ${{ inputs.build_id }}
