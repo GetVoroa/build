@@ -8,7 +8,7 @@ const VALUE = 'e2e-value-1234567';
 const S3 = 'http://127.0.0.1:9000';
 const docker = (...args) => { const r = spawnSync('docker', args, { encoding: 'utf8' }); if (r.status !== 0) throw new Error(`docker ${args[0]}: ${r.stderr}`); return r.stdout; };
 
-docker('run', '-d', '--name', 's3', '--network', 'host', '--entrypoint', 'sh', 'minio/minio', '-c', 'mkdir -p /data/images && minio server /data --address 127.0.0.1:9000');
+docker('run', '-d', '--name', 's3', '--network', 'host', '--entrypoint', 'sh', 'quay.io/minio/minio', '-c', 'mkdir -p /data/images && minio server /data --address 127.0.0.1:9000');
 
 async function build(name, recipe) {
   const seen = { lines: [], phases: [], beats: 0, finish: null, keyAsked: false, token: null };
