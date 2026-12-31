@@ -6,8 +6,9 @@ import { BuildError } from './errors.mjs';
 
 export async function checkout({ source, commit, token, repository, log, signal }) {
   mkdirSync(source, { recursive: true });
+  // Large files (Git LFS) stay pointers, as in a build on Voroa.
   // The token goes through the environment, so it is in no command line and no file the build can see.
-  const env = { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'http.https://github.com/.extraheader',
+  const env = { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_LFS_SKIP_SMUDGE: '1', GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'http.https://github.com/.extraheader',
     GIT_CONFIG_VALUE_0: `AUTHORIZATION: basic ${Buffer.from(`x-access-token:${token}`).toString('base64')}` };
   const git = async (...args) => {
     const { code } = await run('git', ['-C', source, ...args], { env, signal, onLine: (l) => log.line(l) });

@@ -24,7 +24,7 @@ async function install(work, signal) {
 // The Docker that comes with the machine cannot merge layers, which the plan needs, so the build gets its own builder.
 const BUILDER = 'voroa';
 async function createBuilder(signal) {
-  const { code, tail } = await run('docker', ['buildx', 'create', '--name', BUILDER, '--driver', 'docker-container', '--driver-opt', 'image=moby/buildkit:v0.35.2', '--bootstrap'], { signal, timeoutMs: 180_000 });
+  const { code, tail } = await run('docker', ['buildx', 'create', '--name', BUILDER, '--driver', 'docker-container', '--driver-opt', 'image=moby/buildkit:v0.35.2@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c', '--bootstrap'], { signal, timeoutMs: 180_000 });
   if (code !== 0) { console.error(tail); throw new BuildError('setup_failed'); }
 }
 
