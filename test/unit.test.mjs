@@ -63,6 +63,15 @@ test('values stay hidden, order is kept, and a failed send does not stop the bui
   assert.equal(notACommand('##[add-path]x'), '## [add-path]x');
 });
 
+test('no log request is bigger than Voroa accepts, and no line is lost', async () => {
+  const sent = [];
+  const log = createLog({ flushMs: 1e6, send: async (b) => { sent.push(b); } });
+  for (let i = 0; i < 900; i += 1) log.line('\u0001'.repeat(3900)); // the worst case: six bytes for one character
+  await log.flush(); log.stop();
+  assert.equal(sent.reduce((n, b) => n + b.lines.length, 0), 900);
+  assert.ok(Math.max(...sent.map((b) => Buffer.byteLength(JSON.stringify(b)))) < 2 * 1024 * 1024);
+});
+
 test('commands get lists, never a shell string; a slow one is stopped', async () => {
   const args = dockerfileArgs({ file: 'f', image: 'i', folder: '.', env: [{ key: 'A', value: '$(id); "x' }] });
   assert.ok(args.includes('A=$(id); "x'));

@@ -15,7 +15,8 @@ The deploy log in Voroa shows the whole build.
 ## What it can access
 
 - Your code: read only, with the token GitHub gives to every run.
-- The build variables you allowed in Voroa. Their values are hidden in the log.
+- The build variables you allowed in Voroa. Voroa hides their values in the log where it can recognise them. Values
+  shorter than 6 characters, and values your build changes or encodes before printing them, are not hidden.
 - After the build, a key that sends this one image. It works for one hour and only for this service.
 
 Your build steps run inside Docker and cannot see any of these keys.
