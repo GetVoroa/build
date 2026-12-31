@@ -5,10 +5,15 @@ import assert from 'node:assert';
 
 const ID = `rb_${'e'.repeat(32)}`;
 const VALUE = 'e2e-value-1234567';
-const S3 = 'http://127.0.0.1:9000';
+const S3 = 'http://127.0.0.1:8333';
 const docker = (...args) => { const r = spawnSync('docker', args, { encoding: 'utf8' }); if (r.status !== 0) throw new Error(`docker ${args[0]}: ${r.stderr}`); return r.stdout; };
 
-docker('run', '-d', '--name', 's3', '--network', 'host', '--entrypoint', 'sh', 'quay.io/minio/minio', '-c', 'mkdir -p /data/images && minio server /data --address 127.0.0.1:9000');
+docker('run', '-d', '--name', 's3', '--network', 'host', 'chrislusf/seaweedfs', 'server', '-s3', '-dir=/data', '-ip=127.0.0.1', '-ip.bind=127.0.0.1');
+for (let i = 0; ; i++) { // no access keys are set up, so it takes any key
+  if (await fetch(`${S3}/images`, { method: 'PUT' }).then((r) => r.ok, () => false)) break;
+  if (i > 60) throw new Error('the test store did not start');
+  await new Promise((r) => setTimeout(r, 1000));
+}
 
 async function build(name, recipe) {
   const seen = { lines: [], phases: [], beats: 0, finish: null, keyAsked: false, token: null };
